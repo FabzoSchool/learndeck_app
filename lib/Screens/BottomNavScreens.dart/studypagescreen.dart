@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:students_learndeck/Provider/StudyPageProvider.dart';
 import 'package:students_learndeck/Screens/DashboardScreens/explorescreen.dart';
 import 'package:students_learndeck/Screens/DashboardScreens/purchasescreen.dart';
 import 'package:students_learndeck/Screens/StudyPageScreens/mybatchesscreen.dart';
@@ -6,17 +8,10 @@ import 'package:students_learndeck/Screens/StudyPageScreens/mydoubtsscreen.dart'
 import 'package:students_learndeck/Screens/StudyPageScreens/mydownloadsscreen.dart';
 import 'package:students_learndeck/Screens/StudyPageScreens/myhistoryscreen.dart';
 
-class StudyPageScreen extends StatefulWidget {
+class StudyPageScreen extends StatelessWidget {
   final VoidCallback? onNavigateToDashboard;
 
   const StudyPageScreen({super.key, this.onNavigateToDashboard});
-
-  @override
-  State<StudyPageScreen> createState() => _StudyPageScreenState();
-}
-
-class _StudyPageScreenState extends State<StudyPageScreen> {
-  bool isOnline = true;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +29,7 @@ class _StudyPageScreenState extends State<StudyPageScreen> {
                     color: Colors.black)),
             const SizedBox(height: 12),
 
-            // First Row
+            // ✅ Quick Access Cards
             Row(
               children: [
                 Expanded(
@@ -74,7 +69,7 @@ class _StudyPageScreenState extends State<StudyPageScreen> {
 
             const SizedBox(height: 12),
 
-            // Second Row
+            // ✅ Downloads
             Row(
               children: [
                 SizedBox(
@@ -93,41 +88,42 @@ class _StudyPageScreenState extends State<StudyPageScreen> {
 
             const SizedBox(height: 20),
 
-            // Recommended
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            // ✅ Recommended + Switch with Provider
+            Consumer<StudyPageProvider>(
+              builder: (context, provider, child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Top Recommended Batches",
-                        style: TextStyle(
-                            fontSize: 15, fontWeight: FontWeight.bold)),
-                    SizedBox(height: 4),
-                    Text("Let's start with these popular batches",
-                        style: TextStyle(fontSize: 12, color: Colors.grey)),
-                  ],
-                ),
-                Column(
-                  children: [
-                    Switch(
-                      value: isOnline,
-                      onChanged: (value) {
-                        setState(() {
-                          isOnline = value;
-                        });
-                      },
-                      activeColor: Colors.teal,
+                    const Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text("Top Recommended Batches",
+                            style: TextStyle(
+                                fontSize: 15, fontWeight: FontWeight.bold)),
+                        SizedBox(height: 4),
+                        Text("Let's start with these popular batches",
+                            style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      ],
                     ),
-                    Text(isOnline ? "online" : "offline",
-                        style: const TextStyle(
-                            fontSize: 11, color: Colors.grey))
+                    Column(
+                      children: [
+                        Switch(
+                          value: provider.isOnline,
+                          onChanged: (value) =>
+                              provider.toggleOnline(value), // ✅ provider call
+                          activeColor: Colors.teal,
+                        ),
+                        Text(provider.isOnline ? "online" : "offline",
+                            style: const TextStyle(
+                                fontSize: 11, color: Colors.grey))
+                      ],
+                    ),
                   ],
-                ),
-              ],
+                );
+              },
             ),
-            const SizedBox(height: 10),
 
+            const SizedBox(height: 10),
             const StudyList(),
 
             // ✅ View All -> flip tab instead of push
@@ -146,8 +142,8 @@ class _StudyPageScreenState extends State<StudyPageScreen> {
               ),
               child: InkWell(
                 onTap: () {
-                  if (widget.onNavigateToDashboard != null) {
-                    widget.onNavigateToDashboard!();
+                  if (onNavigateToDashboard != null) {
+                    onNavigateToDashboard!();
                   }
                 },
                 child: const Center(child: Text("View All")),

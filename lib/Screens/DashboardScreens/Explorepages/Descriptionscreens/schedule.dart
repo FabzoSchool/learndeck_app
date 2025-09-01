@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:students_learndeck/Provider/DescriptionProvider.dart';
 
 class ScheduleCard extends StatelessWidget {
   final String title;
@@ -18,11 +20,11 @@ class ScheduleCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-         CircleAvatar(
-              radius: 20,
-              backgroundColor: Colors.blue.withOpacity(0.15),
-              child: Icon(icon, color: Colors.blue, size: 22),
-            ),
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: Colors.blue.withOpacity(0.15),
+            child: Icon(icon, color: Colors.blue, size: 22),
+          ),
           const SizedBox(height: 8),
           Text(
             title,
@@ -46,32 +48,29 @@ class ScheduleListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final schedules = [
-      {"title": "NOTICE", "icon": Icons.notifications},
-      {"title": "ENGLISH", "icon": Icons.menu_book},
-      {"title": "MALAYALAM", "icon": Icons.language},
-      {"title": "PSYCHOLOGY & PEDAGOGY", "icon": Icons.psychology},
-      {"title": "CHEMISTRY", "icon": Icons.science},
-      {"title": "PHYSICS", "icon": Icons.auto_awesome},
-    ];
-
     return Scaffold(
       appBar: AppBar(title: const Text("Your Schedule")),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 3,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 0.9,
-          ),
-          itemCount: schedules.length,
-          itemBuilder: (context, index) {
-            final schedule = schedules[index];
-            return ScheduleCard(
-              title: schedule["title"] as String,
-              icon: schedule["icon"] as IconData,
+        child: Consumer<DescriptionProvider>(
+          builder: (context, batchProvider, _) {
+            final schedules = batchProvider.schedules;
+
+            return GridView.builder(
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.9,
+              ),
+              itemCount: schedules.length,
+              itemBuilder: (context, index) {
+                final schedule = schedules[index];
+                return ScheduleCard(
+                  title: schedule["title"],
+                  icon: schedule["icon"],
+                );
+              },
             );
           },
         ),

@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:students_learndeck/Provider/AllClassesProvider.dart';
+import 'package:students_learndeck/Provider/AnnouncementPovider.dart';
 import 'package:students_learndeck/Provider/DashboardProvider.dart';
+import 'package:students_learndeck/Provider/DescriptionProvider.dart';
+import 'package:students_learndeck/Provider/ExploreProvider.dart';
+import 'package:students_learndeck/Provider/PearlProvider.dart';
+import 'package:students_learndeck/Provider/PurchaseProvider.dart';
+import 'package:students_learndeck/Provider/StudyPageProvider.dart';
 import 'package:students_learndeck/Screens/welcomescreen.dart';
 
 
@@ -18,6 +25,13 @@ class MyApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => DashBoardProvider()),
+        ChangeNotifierProvider(create: (_) => StudyPageProvider()),
+        ChangeNotifierProvider(create: (_) => ExploreProvider()),
+        ChangeNotifierProvider(create: (_) => PurchaseProvider()), 
+        ChangeNotifierProvider(create: (_) => AnnouncementProvider()),
+        ChangeNotifierProvider(create: (_) => PearlProvider()),
+        ChangeNotifierProvider(create: (_) => AllClassesProvider()),
+        ChangeNotifierProvider(create: (_) => DescriptionProvider()),
       ],
       builder: (context, child) {
         return MaterialApp(

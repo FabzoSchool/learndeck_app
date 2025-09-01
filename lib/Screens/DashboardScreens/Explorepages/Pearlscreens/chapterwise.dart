@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:students_learndeck/Provider/PearlProvider.dart';
 
 class ChapterwiseScreen extends StatefulWidget {
   const ChapterwiseScreen({super.key});
@@ -8,11 +10,12 @@ class ChapterwiseScreen extends StatefulWidget {
 }
 
 class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
-  int selectedTab = 0; // 0 = Lectures, 1 = Notes
-   void _showPurchaseDialog(BuildContext context) {
+  int selectedTab = 0;
+
+  void _showPurchaseDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible: false, // prevents closing by tapping outside
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
           content: const Text(
@@ -21,23 +24,19 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
           ),
           actions: [
             TextButton(
-              onPressed: () {
-                Navigator.pop(context); // close dialog
-              },
+              onPressed: () => Navigator.pop(context),
               child: const Text("Cancel"),
             ),
             ElevatedButton(
               onPressed: () {
                 Navigator.pop(context);
-                // Add purchase logic here
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(content: Text("Purchase clicked")),
                 );
               },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.teal,
-              ),
-              child: const Text("Purchase",style: TextStyle(color: Colors.white),),
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.teal),
+              child: const Text("Purchase",
+                  style: TextStyle(color: Colors.white)),
             ),
           ],
           shape: RoundedRectangleBorder(
@@ -50,6 +49,15 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<PearlProvider>(context);
+    final chapter = provider.selectedChapter;
+
+    if (chapter == null) {
+      return const Scaffold(
+        body: Center(child: Text("No chapter selected")),
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -60,17 +68,15 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
           icon: const Icon(Icons.arrow_back, color: Colors.black),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "All Content",
-          style: TextStyle(
+        title: Text(
+          chapter.title,
+          style: const TextStyle(
               color: Colors.black, fontWeight: FontWeight.bold, fontSize: 16),
         ),
       ),
       body: Column(
         children: [
           const SizedBox(height: 10),
-
-          // ✅ Custom TabBar
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.all(6),
@@ -85,19 +91,17 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
               ],
             ),
           ),
-
           const SizedBox(height: 16),
-
-          // ✅ Tab Content
           Expanded(
-            child: selectedTab == 0 ? _lecturesTab() : _notesTab(),
+            child: selectedTab == 0
+                ? _lecturesTab(chapter.lectures)
+                : _notesTab(chapter.notes),
           ),
         ],
       ),
     );
   }
 
-  // ✅ Tab Button
   Widget _tabButton(String text, int index) {
     bool isSelected = selectedTab == index;
     return Expanded(
@@ -122,22 +126,14 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
     );
   }
 
-  // ✅ Lectures Tab
-  Widget _lecturesTab() {
-    final lectures = [
-      {"title": "TENSE 01", "time": "00:14:08", "date": "15 Apr 2025"},
-      {"title": "TENSE 02", "time": "00:42:25", "date": "27 Feb 2025"},
-      {"title": "TENSE 03", "time": "00:47:35", "date": "27 Feb 2025"},
-      {"title": "TENSE 04.", "time": "00:40:12", "date": "27 Feb 2025"},
-    ];
-
+  Widget _lecturesTab(List<Lecture> lectures) {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: lectures.length,
       itemBuilder: (context, index) {
         final lec = lectures[index];
         return GestureDetector(
-      onTap:  () => _showPurchaseDialog(context),
+          onTap: () => _showPurchaseDialog(context),
           child: Container(
             margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(12),
@@ -152,60 +148,40 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
                 ),
               ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                Row(
-                  children: [
-                    // Icon
-                    Container(
-                      height: 50,
-                      width: 50,
-                      decoration: BoxDecoration(
-                        color: Colors.green.shade100,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(Icons.eco,
-                          color: Colors.green, size: 30),
-                    ),
-                    const SizedBox(width: 12),
-                    // Title, Time, Date
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                Container(
+                  height: 50,
+                  width: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.green.shade100,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.eco,
+                      color: Colors.green, size: 30),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(lec.title,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 6),
+                      Row(
                         children: [
-                          Text(
-                            lec["title"]!,
-                            style: const TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 6),
-                          Row(
-                            children: [
-                              Text(lec["time"]!,
-                                  style: const TextStyle(
-                                      color: Colors.black54, fontSize: 13)),
-                              const SizedBox(width: 20),
-                              Text(lec["date"]!,
-                                  style: const TextStyle(
-                                      color: Colors.black54, fontSize: 13)),
-                            ],
-                          ),
+                          Text(lec.time,
+                              style: const TextStyle(
+                                  color: Colors.black54, fontSize: 13)),
+                          const SizedBox(width: 20),
+                          Text(lec.date,
+                              style: const TextStyle(
+                                  color: Colors.black54, fontSize: 13)),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  children: const [
-                    Icon(Icons.check_circle,
-                        color: Colors.green, size: 18),
-                    SizedBox(width: 6),
-                    Text("Mark as Complete",
-                        style: TextStyle(
-                            fontSize: 13, color: Colors.black87)),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -215,23 +191,13 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
     );
   }
 
-  // ✅ Notes Tab
-  Widget _notesTab() {
-    final notes = [
-      "TENSE 01",
-      "TENSE 02",
-      "TENSE 03",
-      "TENSE 04.",
-      "PREPOSITION",
-      "REPORTED SPEECH 01"
-    ];
-
+  Widget _notesTab(List<String> notes) {
     return ListView.builder(
       padding: const EdgeInsets.all(16),
       itemCount: notes.length,
       itemBuilder: (context, index) {
         return GestureDetector(
-      onTap:  () => _showPurchaseDialog(context),
+          onTap: () => _showPurchaseDialog(context),
           child: Container(
             margin: const EdgeInsets.only(bottom: 12),
             padding: const EdgeInsets.all(14),
@@ -248,7 +214,6 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
             ),
             child: Row(
               children: [
-                // PDF Icon
                 Container(
                   height: 40,
                   width: 40,
@@ -260,7 +225,6 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
                       color: Colors.teal, size: 24),
                 ),
                 const SizedBox(width: 12),
-                // Title
                 Expanded(
                   child: Text(
                     notes[index],
@@ -268,7 +232,6 @@ class _ChapterwiseScreenState extends State<ChapterwiseScreen> {
                         fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
-                // Lock Icon
                 const Icon(Icons.lock, color: Colors.teal, size: 22),
               ],
             ),

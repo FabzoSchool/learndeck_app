@@ -1,179 +1,142 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:students_learndeck/Provider/AllClassesProvider.dart';
 
-class AllContentScreen extends StatefulWidget {
+class AllContentScreen extends StatelessWidget {
   const AllContentScreen({super.key});
 
   @override
-  State<AllContentScreen> createState() => _AllContentScreenState();
-}
-
-class _AllContentScreenState extends State<AllContentScreen> {
-  int selectedTab = 0;
-   void _showPurchaseDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      barrierDismissible: false, // prevents closing by tapping outside
-      builder: (BuildContext context) {
-        return AlertDialog(
-          content: const Text(
-            "Purchase the batch to unlock all the content.",
-            style: TextStyle(fontSize: 16),
+  Widget build(BuildContext context) {
+    return Consumer<AllClassesProvider>(builder: (context, provider, child) {
+      return Scaffold(
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: Colors.white,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            onPressed: () => Navigator.pop(context),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(context); // close dialog
-              },
-              child: const Text("Cancel"),
+          title: const Text(
+            "All Content",
+            style: TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
             ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context);
-                // Add purchase logic here
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text("Purchase clicked")),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.teal,
+          ),
+        ),
+        body: Column(
+          children: [
+            const SizedBox(height: 10),
+
+            // ✅ Scrollable TabBar Pills
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text("Purchase",style: TextStyle(color: Colors.white),),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _tabButton(context, "Lectures", 0),
+                    _tabButton(context, "Notes", 1),
+                    _tabButton(context, "DPPs", 2),
+                    _tabButton(context, "DPP PDFs", 3),
+                    _tabButton(context, "DPP Videos", 4),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            // ✅ Content Area
+            Expanded(
+              child: _getTabContent(context),
             ),
           ],
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        );
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          "All Content",
-          style: TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-      ),
-      body: Column(
-        children: [
-          const SizedBox(height: 10),
-
-          // ✅ Scrollable TabBar Pills
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade200,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _tabButton("Lectures", 0),
-                  _tabButton("Notes", 1),
-                  _tabButton("DPPs", 2),
-                  _tabButton("DPP PDFs", 3),
-                  _tabButton("DPP Videos", 4),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          // ✅ Content Area
-          Expanded(
-            child: _getTabContent(),
-          ),
-        ],
-      ),
-    );
+      );
+    });
   }
 
   // ✅ Reusable Tab Button
-  Widget _tabButton(String text, int index) {
-    final bool isSelected = selectedTab == index;
-    return GestureDetector(
-      onTap: () {
-        setState(() => selectedTab = index);
-      },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Text(
-          text,
-          maxLines: 1, // ✅ keep in one line
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-            color: isSelected ? Colors.teal : Colors.black,
+  Widget _tabButton(BuildContext context, String text, int index) {
+    return Consumer<AllClassesProvider>(builder: (context, provider, child) {
+      final bool isSelected = provider.selectedTab == index;
+      return GestureDetector(
+        onTap: () => provider.changeTab(index),
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          decoration: BoxDecoration(
+            color: isSelected ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: isSelected ? Colors.teal : Colors.black,
+            ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   // ✅ Content based on selected tab
-  Widget _getTabContent() {
-    switch (selectedTab) {
-      case 0:
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _lectureCard(),
-          ],
-        );
+  Widget _getTabContent(BuildContext context) {
+    return Consumer<AllClassesProvider>(builder: (context, provider, child) {
+      switch (provider.selectedTab) {
+        case 0: // Lectures
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: provider.lectures.length,
+            itemBuilder: (context, index) {
+              final lecture = provider.lectures[index];
+              return _lectureCard(context, lecture["title"]!,
+                  lecture["date"]!, lecture["duration"]!);
+            },
+          );
 
-      case 1:
-        // ✅ Notes tab updated to match screenshot design
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _noteCard("INTRODUCTION"),
-            _noteCard("Chapter 1 - Basics"),
-            _noteCard("Chapter 2 - Advanced"),
-          ],
-        );
+        case 1: // Notes
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: provider.notes.length,
+            itemBuilder: (context, index) {
+              return _noteCard(context, provider.notes[index]);
+            },
+          );
 
-      case 2:
-        return _emptyState("DPPs");
+        case 2: // DPPs
+          return _emptyState("DPPs");
 
-      case 3:
-        return _emptyState("DPP PDFs");
+        case 3: // DPP PDFs
+          return _emptyState("DPP PDFs");
 
-      case 4:
-        return _dppVideoInstructions();
+        case 4: // DPP Videos
+          return _dppVideoInstructions();
 
-      default:
-        return const Center(child: Text("No Content"));
-    }
+        default:
+          return const Center(child: Text("No Content"));
+      }
+    });
   }
 
   // ✅ Lecture Card
-  Widget _lectureCard() {
+  Widget _lectureCard(
+      BuildContext context, String title, String date, String duration) {
     return GestureDetector(
-      onTap:  () => _showPurchaseDialog(context),
+      onTap: () => context.read<AllClassesProvider>().showPurchaseDialog(context),
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.all(12),
@@ -182,10 +145,9 @@ class _AllContentScreenState extends State<AllContentScreen> {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 6,
+                offset: const Offset(0, 3)),
           ],
         ),
         child: Column(
@@ -193,7 +155,6 @@ class _AllContentScreenState extends State<AllContentScreen> {
           children: [
             Row(
               children: [
-                // Icon / Thumbnail
                 Container(
                   height: 50,
                   width: 50,
@@ -204,41 +165,32 @@ class _AllContentScreenState extends State<AllContentScreen> {
                   child: const Icon(Icons.park, color: Colors.green, size: 32),
                 ),
                 const SizedBox(width: 12),
-      
-                // Title & Info
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        "INTRODUCTION",
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                      Text(title,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold)),
                       const SizedBox(height: 6),
                       Row(
-                        children: const [
-                          Icon(Icons.calendar_today,
+                        children: [
+                          const Icon(Icons.calendar_today,
                               size: 14, color: Colors.black54),
-                          SizedBox(width: 4),
-                          Text(
-                            "23 Apr 2025",
-                            style: TextStyle(
-                                fontSize: 13, color: Colors.black54),
-                          ),
-                          SizedBox(width: 16),
-                          Icon(Icons.access_time,
+                          const SizedBox(width: 4),
+                          Text(date,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Colors.black54)),
+                          const SizedBox(width: 16),
+                          const Icon(Icons.access_time,
                               size: 14, color: Colors.black54),
-                          SizedBox(width: 4),
-                          Text(
-                            "00:37:20",
-                            style: TextStyle(
-                                fontSize: 13, color: Colors.black54),
-                          ),
-                          Spacer(),
-                          Icon(Icons.lock, size: 18, color: Colors.black54),
+                          const SizedBox(width: 4),
+                          Text(duration,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Colors.black54)),
+                          const Spacer(),
+                          const Icon(Icons.lock,
+                              size: 18, color: Colors.black54),
                         ],
                       ),
                     ],
@@ -247,8 +199,6 @@ class _AllContentScreenState extends State<AllContentScreen> {
               ],
             ),
             const SizedBox(height: 12),
-      
-            // Button
             Align(
               alignment: Alignment.centerLeft,
               child: OutlinedButton(
@@ -256,13 +206,10 @@ class _AllContentScreenState extends State<AllContentScreen> {
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: Colors.teal),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                      borderRadius: BorderRadius.circular(8)),
                 ),
-                child: const Text(
-                  "Mark as Complete",
-                  style: TextStyle(color: Colors.teal),
-                ),
+                child: const Text("Mark as Complete",
+                    style: TextStyle(color: Colors.teal)),
               ),
             )
           ],
@@ -271,10 +218,10 @@ class _AllContentScreenState extends State<AllContentScreen> {
     );
   }
 
-  // ✅ Note Card (from screenshot design)
-  Widget _noteCard(String title) {
+  // ✅ Note Card
+  Widget _noteCard(BuildContext context, String title) {
     return GestureDetector(
-      onTap:  () => _showPurchaseDialog(context),
+      onTap: () => context.read<AllClassesProvider>().showPurchaseDialog(context),
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -283,10 +230,9 @@ class _AllContentScreenState extends State<AllContentScreen> {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 6,
+                offset: const Offset(0, 3)),
           ],
         ),
         child: Row(
@@ -298,17 +244,14 @@ class _AllContentScreenState extends State<AllContentScreen> {
                 color: Colors.blue.shade100,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.description, color: Colors.blue, size: 26),
+              child:
+                  const Icon(Icons.description, color: Colors.blue, size: 26),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              child: Text(title,
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600)),
             ),
             const Icon(Icons.lock, color: Colors.black54, size: 20),
           ],
@@ -317,7 +260,7 @@ class _AllContentScreenState extends State<AllContentScreen> {
     );
   }
 
-  // ✅ Empty State for DPPs/PDFs
+  // ✅ Empty State
   Widget _emptyState(String label) {
     return Center(
       child: Container(
@@ -335,10 +278,9 @@ class _AllContentScreenState extends State<AllContentScreen> {
               height: 60,
             ),
             const SizedBox(height: 16),
-            Text(
-              "No $label Found!",
-              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-            ),
+            Text("No $label Found!",
+                style:
+                    const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
           ],
         ),
       ),
